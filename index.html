@@ -239,7 +239,7 @@ function detail(t,hide){
   if(hide){return h+'<p>What did this trial show?</p><button class="btn" data-reveal="1">Show the answer</button>';}
   h+=sec("Question",t.q);
   h+=sec("Design",t.d)+sec("Result",t.r)+'<div class="sec"><h3>Bottom line</h3><p class="bottom">'+esc(t.b)+'</p></div>'+sec("Keep in mind",t.k)+guide(t)+
-     '<p><a href="'+url+'" target="_blank" rel="noopener">'+(url.indexOf("clinicaltrials.gov")>0?"See the trial on ClinicalTrials.gov":t.pl?"Find the "+esc(t.pl)+" on PubMed":(pmMore(t).length?"Find the first report on PubMed":"Find the paper on PubMed"))+'</a></p>'+pmMore(t).map(function(l){return '<p><a href="'+l.url+'" target="_blank" rel="noopener">Find the '+esc(l.label)+' on PubMed</a>'+(isLong(l.label)?' <span class="tag" style="color:var(--ok)">Long-term results</span>':'')+'</p>';}).join('')+(t.g&&t.g[4]?'<p><a href="'+t.g[4]+'" target="_blank" rel="noopener">Open the '+esc(t.g[0])+'</a></p>':'');
+     '<p><a href="'+url+'" target="_blank" rel="noopener">'+(url.indexOf("clinicaltrials.gov")>0?"See the trial on ClinicalTrials.gov":t.pl?"Find the "+esc(t.pl)+" on PubMed":(pmMore(t).length?"Find the first report on PubMed":"Find the paper on PubMed"))+'</a></p>'+pmMore(t).map(function(l){return '<p><a href="'+l.url+'" target="_blank" rel="noopener">Find the '+esc(l.label)+' on PubMed</a>'+(isLong(l.label)?' <span class="tag" style="color:var(--ok)">Long-term results</span>':'')+'</p>';}).join('')+(t.pp?'<p><a href="https://pubpeer.com/search?q='+encodeURIComponent(t.pp)+'" target="_blank" rel="noopener">Check comments on PubPeer</a></p>':'')+(t.g&&t.g[4]?'<p><a href="'+t.g[4]+'" target="_blank" rel="noopener">Open the '+esc(t.g[0])+'</a></p>':'');
   return h;
 }
 function sheet(){
@@ -326,7 +326,7 @@ function about(){
   '<div class="sec"><h3>Grading</h3><p>ESMO levels of evidence run from I (randomised trials) to V, and grades of recommendation from A (strongly recommended) to E (never recommended). ESMO-MCBS scores the magnitude of clinical benefit of a drug. Surgical guidelines (Brescia, ERAS) report the certainty of evidence and the strength of the recommendation.</p></div>'+
   '<div class="sec"><h3>Conflicts of interest</h3><p>The curator is an investigator in several included trials, among them PREOPANC-2, PREOPANC-3, PUMP, TESLA and ENDURO. Disclosures: Tricumed (in-kind contribution to HAIP trials), Boston Scientific (speaker), Revolution Medicines (advisory board).</p></div>'+
   '<div class="sec"><h3>Corrections</h3><p>Spotted an error or a missing trial? Message <a href="https://x.com/basgrootkoerkam" target="_blank" rel="noopener">@basgrootkoerkam</a> on X.</p></div>'+
-  '<p class="small muted">Version of 27 November 2026, '+T.length+' trials. Your progress is stored on this device only. Visits are counted anonymously with GoatCounter, without cookies or personal data.</p></div>';
+  '<p class="small muted">Version of 24 December 2026, '+T.length+' trials. Your progress is stored on this device only. Visits are counted anonymously with GoatCounter, without cookies or personal data.</p></div>';
 }
 function render(){
   var r=route(),h;
