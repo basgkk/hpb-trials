@@ -1,4 +1,4 @@
-// HPB Trials, Coming soon radar. Checked against ClinicalTrials.gov and congress reports on 24 December 2026.
+// HPB Trials, RCT results coming soon. Checked against ClinicalTrials.gov and congress reports on 24 December 2026.
 // presented: trials in the app with congress data only (id = app trial id, m = meeting, y = year, s = what was presented).
 // upcoming: trials without results yet. id = app trial id if the trial has a card; pc = estimated primary completion (registry).
 window.RADAR = {

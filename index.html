@@ -184,7 +184,7 @@ function home(){
   '<p class="small muted">For education only, not for patient care. <button class="link" data-go="about">Read the disclaimer</button></p>';
   var CS=window.CASES||[],cd=CS.filter(function(c){return c.id in S.cases;}).length;
   if(CS.length){h+='<button class="mdt" data-go="mdt"><span class="grow"><span class="k">MDT: what would you do?</span><br><span class="s num">'+CS.length+' patient cases, each linked to the trials behind the answer'+(cd?' · '+cd+' done':'')+'</span></span><span class="chev" style="color:inherit">›</span></button>';}
-  if(window.RADAR){h+='<div class="btns"><button class="btn ghost" data-go="radar">Coming soon: results to watch</button></div>';}
+  if(window.RADAR){h+='<div class="btns"><button class="btn ghost" data-go="radar">RCT results coming soon</button></div>';}
   h+='<div class="card pad stack"><div class="score"><div class="big num">'+known+'<span class="muted" style="font-size:18px">/'+T.length+'</span></div>'+
      '<div class="stack" style="gap:4px"><span class="small muted">trials you know</span><div class="bar"><i class="bo" style="width:'+pct(known,T.length)+'%"></i></div></div></div><div class="tiers">';
   [1,2,3].forEach(function(k){var l=T.filter(function(t){return t.t===k;}),c=count(l);
@@ -359,7 +359,7 @@ function mdtCase(){
 }
 function radar(){
   var R=window.RADAR;
-  var h='<div class="top"><button class="back" data-go="">‹ All topics</button></div><h2>Coming soon</h2>'+
+  var h='<div class="top"><button class="back" data-go="">‹ All topics</button></div><h2>RCT results coming soon</h2>'+
    '<p class="muted">Trials to watch: results presented at a congress but not yet published, and trials whose results are still to come.</p>'+
    '<h3 class="muted">Presented at a congress, paper awaited</h3><div class="card list">'+
    R.presented.filter(function(r){return byId[r.id];}).map(function(r){
@@ -378,7 +378,7 @@ function about(){
   '<p>Curated by <b>Bas Groot Koerkamp</b>, MD, PhD, HPB surgical oncologist and epidemiologist, Erasmus MC, Rotterdam, the Netherlands.</p>'+
   '<p>A free starting point for HPB surgical oncology fellows and senior residents: which randomised trials to read first, ranked must know, good to know and nice to know, with the design, the main result, the bottom line and the guideline position.</p>'+
   '<div class="note stack" style="gap:6px"><h3>Disclaimer</h3><p>For educational purposes only. This app is not medical advice and does not replace clinical judgement. Summaries are simplified and can contain errors. For patient care, use the current guidelines and the original publications. The curator accepts no liability for decisions based on this app.</p></div>'+
-  '<div class="sec"><h3>How the content was made</h3><p>Trial summaries were drafted with AI assistance (Claude, Anthropic). Cards marked "Numbers verified" had their design and results compared with the PubMed abstract, the published paper or, for unpublished trials, the congress presentation; the bottom lines, notes and tiers are the curator’s interpretation. Guideline recommendations are paraphrased. The MDT cases are fictional teaching cases written for this app; the answer is the option best supported by the cited trials, not a treatment advice for an individual patient. The Coming soon list uses the status and estimated dates on ClinicalTrials.gov. Hazard ratios marked "calculated for this app" were reconstructed from published Kaplan-Meier curves and were not reported by the authors.</p></div>'+
+  '<div class="sec"><h3>How the content was made</h3><p>Trial summaries were drafted with AI assistance (Claude, Anthropic). Cards marked "Numbers verified" had their design and results compared with the PubMed abstract, the published paper or, for unpublished trials, the congress presentation; the bottom lines, notes and tiers are the curator’s interpretation. Guideline recommendations are paraphrased. The MDT cases are fictional teaching cases written for this app; the answer is the option best supported by the cited trials, not a treatment advice for an individual patient. The RCT results coming soon list uses the status and estimated dates on ClinicalTrials.gov. Hazard ratios marked "calculated for this app" were reconstructed from published Kaplan-Meier curves and were not reported by the authors.</p></div>'+
   '<div class="sec"><h3>Grading</h3><p>ESMO levels of evidence run from I (randomised trials) to V, and grades of recommendation from A (strongly recommended) to E (never recommended). ESMO-MCBS scores the magnitude of clinical benefit of a drug. Surgical guidelines (Brescia, ERAS) report the certainty of evidence and the strength of the recommendation.</p></div>'+
   '<div class="sec"><h3>Conflicts of interest</h3><p>The curator is an investigator in several included trials, among them PREOPANC-2, PREOPANC-3, PUMP, TESLA and ENDURO. Disclosures: Tricumed (in-kind contribution to HAIP trials), Boston Scientific (speaker), Revolution Medicines (advisory board).</p></div>'+
   '<div class="sec"><h3>Corrections</h3><p>Spotted an error or a missing trial? Message <a href="https://x.com/basgrootkoerkam" target="_blank" rel="noopener">@basgrootkoerkam</a> on X.</p></div>'+
