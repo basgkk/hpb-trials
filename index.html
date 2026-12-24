@@ -109,6 +109,13 @@ a{color:var(--accent)}
 .opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .opt.wrong{border-color:var(--must);box-shadow:inset 0 0 0 1px var(--must)}
 .foot{font-size:12.5px;color:var(--muted)}
+.mdt{background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;width:100%}
+.mdt .k{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.1}
+.mdt .s{font-size:13.5px;opacity:.9}
+.vign{border-left:4px solid var(--accent);padding:10px 12px;background:var(--bg);border-radius:0 8px 8px 0}
+.rtag{padding:10px 14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+.rtag:first-child{border-top:0}
+.rtag+.trial{border-top:0}
 @media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
 </style>
 </head>
@@ -117,6 +124,8 @@ a{color:var(--accent)}
 <script src="trials1.js"></script>
 <script src="trials2.js"></script>
 <script src="expert.js"></script>
+<script src="cases.js"></script>
+<script src="radar.js"></script>
 <script>
 (function(){
 "use strict";
@@ -130,8 +139,8 @@ var CATS=[
 var TIER={1:"Must know",2:"Good to know",3:"Nice to know"};
 var T=(window.TRIALS||[]).map(function(t){t.id=t.n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return t;});
 var byId={};T.forEach(function(t){byId[t.id]=t;});
-var KEY="hpb-trials-v1",S={known:{},star:{},best:null};
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);S.known=o.known||{};S.star=o.star||{};S.best=o.best||null;S.bestX=o.bestX||null;}}catch(e){}
+var KEY="hpb-trials-v1",S={known:{},star:{},best:null,cases:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);S.known=o.known||{};S.star=o.star||{};S.best=o.best||null;S.bestX=o.bestX||null;S.cases=o.cases||{};}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var app=document.getElementById("app");
 var ui={tier:0,search:"",detail:null,practice:null,quiz:null};
@@ -173,6 +182,9 @@ function home(){
   var known=count(T),h='<div class="top"><h1 class="grow">HPB Trials</h1><button class="back" data-go="about">About</button></div>'+
   '<p class="muted">The randomised trials every HPB fellow should know. Read the bottom line here, then read the paper.</p>'+
   '<p class="small muted">For education only, not for patient care. <button class="link" data-go="about">Read the disclaimer</button></p>';
+  var CS=window.CASES||[],cd=CS.filter(function(c){return c.id in S.cases;}).length;
+  if(CS.length){h+='<button class="mdt" data-go="mdt"><span class="grow"><span class="k">MDT: what would you do?</span><br><span class="s num">'+CS.length+' patient cases, each linked to the trials behind the answer'+(cd?' · '+cd+' done':'')+'</span></span><span class="chev" style="color:inherit">›</span></button>';}
+  if(window.RADAR){h+='<div class="btns"><button class="btn ghost" data-go="radar">Coming soon: results to watch</button></div>';}
   h+='<div class="card pad stack"><div class="score"><div class="big num">'+known+'<span class="muted" style="font-size:18px">/'+T.length+'</span></div>'+
      '<div class="stack" style="gap:4px"><span class="small muted">trials you know</span><div class="bar"><i class="bo" style="width:'+pct(known,T.length)+'%"></i></div></div></div><div class="tiers">';
   [1,2,3].forEach(function(k){var l=T.filter(function(t){return t.t===k;}),c=count(l);
@@ -234,7 +246,7 @@ function detail(t,hide){
   var cat=CATS.filter(function(c){return c[0]===t.c;})[0][1];
   var url=pmUrl(t);
   var h='<div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag t'+t.t+'">'+TIER[t.t]+'</span>'+(t.o?'<span class="tag muted">Ongoing</span>':'')+
-        (t.v?'<span class="tag" style="color:var(--ok)">Numbers verified</span>':'')+(pmMore(t).some(function(l){return isLong(l.label);})?'<span class="tag" style="color:var(--ok)">Long-term results</span>':'')+(t.nc?'<span class="tag" style="color:var(--good)">Non-comparative design</span>':'')+(t.f?'<span class="small muted">'+flag(t.f)+' Led from '+(t.f==="NL"||t.f==="US"||t.f==="GB"?"the ":"")+CN[t.f]+'</span>':'')+'</div>'+
+        (t.v?'<span class="tag" style="color:var(--ok)">Numbers verified</span>':'')+(pmMore(t).some(function(l){return isLong(l.label);})?'<span class="tag" style="color:var(--ok)">Long-term results</span>':'')+(t.nc?'<span class="tag" style="color:var(--good)">Non-comparative design</span>':'')+(function(){var R=window.RADAR,m=R&&R.presented.filter(function(r){return r.id===t.id;})[0];return m?'<span class="tag" style="color:var(--good)">'+esc(m.m)+(m.y?' '+m.y:'')+' · paper awaited</span>':'';})()+(t.f?'<span class="small muted">'+flag(t.f)+' Led from '+(t.f==="NL"||t.f==="US"||t.f==="GB"?"the ":"")+CN[t.f]+'</span>':'')+'</div>'+
         '<h2>'+esc(t.n)+'</h2>'+(sub(t)?'<p style="font-weight:500">'+sub(t)+'</p>':'')+'<p class="small muted">'+esc(cat)+' · '+esc(t.ref)+'</p>';
   if(hide){return h+'<p>What did this trial show?</p><button class="btn" data-reveal="1">Show the answer</button>';}
   h+=sec("Question",t.q);
@@ -316,13 +328,57 @@ function expert(){
     '<div class="btns"><button class="btn" data-xnext="1">'+(z.i+1<z.qs.length?"Next question":"See result")+'</button><button class="btn ghost" data-open="'+q.id+'">Open trial</button></div>';}
   return h2+'</div>';
 }
+var CAT={};CATS.forEach(function(c){CAT[c[0]]=c[1];});
+function caseById(id){return (window.CASES||[]).filter(function(c){return c.id===id;})[0];}
+function mdtList(){
+  var CS=window.CASES||[],done=CS.filter(function(c){return c.id in S.cases;}),ok=done.filter(function(c){return S.cases[c.id]===1;}).length;
+  var h='<div class="top"><button class="back" data-go="">‹ All topics</button></div><h2>MDT: what would you do?</h2>'+
+   '<p class="muted">A patient is discussed at the multidisciplinary meeting. Choose the strategy best supported by the randomised trials, then see the evidence.</p>'+
+   '<p class="small muted num">'+done.length+' of '+CS.length+' cases done'+(done.length?' · '+ok+' correct':'')+'</p>'+
+   '<div class="btns"><button class="btn" data-case="next">'+(done.length<CS.length?'Start a new case':'Random case')+'</button>'+(done.length?'<button class="btn ghost" data-resetcases="1">Reset my answers</button>':'')+'</div>';
+  CATS.forEach(function(c){var l=CS.filter(function(x){return x.c===c[0];});if(!l.length)return;
+    h+='<div class="stack" style="gap:6px"><h3 class="muted">'+esc(c[1])+'</h3><div class="card list">'+l.map(function(x){var st=S.cases[x.id];
+      return '<button class="item" data-case="'+x.id+'"><span class="grow"><span class="name">'+esc(x.title)+'</span></span>'+(st===1?'<span class="small" style="color:var(--ok)">✓ correct</span>':st===0?'<span class="small" style="color:var(--must)">✗ review</span>':'')+'<span class="chev">›</span></button>';}).join('')+'</div></div>';});
+  return h+'<p class="foot">Cases are fictional and simplified for teaching. For patient care, use the current guidelines and the original publications.</p>';
+}
+function mdtCase(){
+  var c=caseById(ui.caseId);if(!c){ui.caseId=null;return mdtList();}
+  if(!ui.caseOpts||ui.caseOpts.id!==c.id){ui.caseOpts={id:c.id,ans:null,o:shuffle(c.o.map(function(t,k){return {text:t,ok:k===0};}))};}
+  var z=ui.caseOpts,done=z.ans!==null;
+  var h='<div class="top"><button class="back" data-go="mdt">‹ All cases</button><span class="small muted grow" style="text-align:right">'+esc(CAT[c.c]||"")+'</span></div>'+
+   '<div class="stack"><h2>'+esc(c.title)+'</h2><p class="vign">'+esc(c.v)+'</p><p style="font-weight:600">'+esc(c.q)+'</p>';
+  z.o.forEach(function(o,k){var cls="opt";if(done){if(o.ok)cls+=" right";else if(+z.ans===k)cls+=" wrong";}
+    h+='<button class="'+cls+'" data-cans="'+k+'"'+(done?" disabled":"")+'>'+esc(o.text)+'</button>';});
+  if(done){var ok=z.o[+z.ans].ok;
+    h+='<p class="small" style="color:var(--'+(ok?"ok":"must")+')">'+(ok?"Correct.":"Not the answer best supported by the trials.")+'</p>'+
+     '<div class="sec"><h3>The evidence</h3><p class="bottom">'+esc(c.e)+'</p></div>'+
+     (c.k?'<div class="note stack" style="gap:4px"><h3>Pitfall</h3><p>'+esc(c.k)+'</p></div>':'')+
+     '<div class="stack" style="gap:6px"><h3 class="muted">Trials behind the answer</h3><div class="card list">'+c.tr.filter(function(id){return byId[id];}).map(function(id){return trialRow(byId[id]);}).join('')+'</div></div>'+
+     '<div class="btns"><button class="btn" data-case="next">Next case</button><button class="btn ghost" data-go="mdt">All cases</button></div>';}
+  return h+'</div>';
+}
+function radar(){
+  var R=window.RADAR;
+  var h='<div class="top"><button class="back" data-go="">‹ All topics</button></div><h2>Coming soon</h2>'+
+   '<p class="muted">Trials to watch: results presented at a congress but not yet published, and trials whose results are still to come.</p>'+
+   '<h3 class="muted">Presented at a congress, paper awaited</h3><div class="card list">'+
+   R.presented.filter(function(r){return byId[r.id];}).map(function(r){
+     return '<div class="rtag"><span class="tag" style="color:var(--good)">'+esc(r.m)+(r.y?' '+r.y:'')+'</span><span class="small muted">'+esc(r.s)+'</span></div>'+trialRow(byId[r.id]);}).join('')+'</div>'+
+   '<h3 class="muted">Results expected</h3><p class="small muted">Status and estimated primary completion as listed on ClinicalTrials.gov. Registry dates often slip.</p><div class="card list">'+
+   R.upcoming.map(function(r){
+     return '<div class="trial"><span class="stripe" style="background:var(--line)"></span><div class="grow stack" style="gap:3px"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="name">'+esc(r.n)+'</span><span class="small muted">'+esc(CAT[r.c]||"")+'</span></span>'+
+      '<span class="small">'+esc(r.q)+'</span><span class="small muted">'+esc(r.st)+' · endpoint: '+esc(r.e)+'</span>'+
+      '<span class="small"><b>Expected: '+esc(r.pc)+'</b> · <a href="https://clinicaltrials.gov/study/'+r.nct+'" target="_blank" rel="noopener">'+r.nct+'</a>'+(r.id&&byId[r.id]?' · <button class="link" data-open="'+r.id+'">Open card</button>':'')+'</span></div></div>';}).join('')+'</div>'+
+   '<p class="foot">Checked on '+esc(R.checked)+'.</p>';
+  return h;
+}
 function about(){
   return '<div class="top"><button class="back" data-go="">‹ All topics</button></div><div class="card pad stack">'+
   '<h2>About HPB Trials</h2>'+
   '<p>Curated by <b>Bas Groot Koerkamp</b>, MD, PhD, HPB surgical oncologist and epidemiologist, Erasmus MC, Rotterdam, the Netherlands.</p>'+
   '<p>A free starting point for HPB surgical oncology fellows and senior residents: which randomised trials to read first, ranked must know, good to know and nice to know, with the design, the main result, the bottom line and the guideline position.</p>'+
   '<div class="note stack" style="gap:6px"><h3>Disclaimer</h3><p>For educational purposes only. This app is not medical advice and does not replace clinical judgement. Summaries are simplified and can contain errors. For patient care, use the current guidelines and the original publications. The curator accepts no liability for decisions based on this app.</p></div>'+
-  '<div class="sec"><h3>How the content was made</h3><p>Trial summaries were drafted with AI assistance (Claude, Anthropic). Cards marked "Numbers verified" had their design and results compared with the PubMed abstract, the published paper or, for unpublished trials, the congress presentation; the bottom lines, notes and tiers are the curator’s interpretation. Guideline recommendations are paraphrased. Hazard ratios marked "calculated for this app" were reconstructed from published Kaplan-Meier curves and were not reported by the authors.</p></div>'+
+  '<div class="sec"><h3>How the content was made</h3><p>Trial summaries were drafted with AI assistance (Claude, Anthropic). Cards marked "Numbers verified" had their design and results compared with the PubMed abstract, the published paper or, for unpublished trials, the congress presentation; the bottom lines, notes and tiers are the curator’s interpretation. Guideline recommendations are paraphrased. The MDT cases are fictional teaching cases written for this app; the answer is the option best supported by the cited trials, not a treatment advice for an individual patient. The Coming soon list uses the status and estimated dates on ClinicalTrials.gov. Hazard ratios marked "calculated for this app" were reconstructed from published Kaplan-Meier curves and were not reported by the authors.</p></div>'+
   '<div class="sec"><h3>Grading</h3><p>ESMO levels of evidence run from I (randomised trials) to V, and grades of recommendation from A (strongly recommended) to E (never recommended). ESMO-MCBS scores the magnitude of clinical benefit of a drug. Surgical guidelines (Brescia, ERAS) report the certainty of evidence and the strength of the recommendation.</p></div>'+
   '<div class="sec"><h3>Conflicts of interest</h3><p>The curator is an investigator in several included trials, among them PREOPANC-2, PREOPANC-3, PUMP, TESLA and ENDURO. Disclosures: Tricumed (in-kind contribution to HAIP trials), Boston Scientific (speaker), Revolution Medicines (advisory board).</p></div>'+
   '<div class="sec"><h3>Corrections</h3><p>Spotted an error or a missing trial? Message <a href="https://x.com/basgrootkoerkam" target="_blank" rel="noopener">@basgrootkoerkam</a> on X.</p></div>'+
@@ -335,6 +391,8 @@ function render(){
   else if(r==="quiz"){h=quiz();}
   else if(r==="expert"){h=expert();}
   else if(r==="about"){h=about();}
+  else if(r==="mdt"){h=ui.caseId?mdtCase():mdtList();}
+  else if(r==="radar"&&window.RADAR){h=radar();}
   else if(r==="starred"){h=category("starred","Starred trials",T.filter(function(t){return S.star[t.id];}));}
   else{
     var c=CATS.filter(function(x){return x[0]===r;})[0];
@@ -344,7 +402,7 @@ function render(){
 }
 app.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;var d=b.dataset;
-  if("go" in d){ui.detail=null;ui.practice=null;ui.tier=0;if(d.go!=="quiz")ui.quiz=null;if(d.go!=="expert")ui.xq=null;go(d.go);return;}
+  if("go" in d){ui.detail=null;ui.practice=null;ui.tier=0;if(d.go==="mdt"||d.go==="")ui.caseId=null;if(d.go!=="quiz")ui.quiz=null;if(d.go!=="expert")ui.xq=null;go(d.go);return;}
   if(d.open){ui.detailY=window.scrollY;ui.detail=d.open;render();window.scrollTo(0,0);return;}
   if(d.close){ui.detail=null;render();window.scrollTo(0,ui.detailY||0);return;}
   if(d.know){if(S.known[d.know])delete S.known[d.know];else S.known[d.know]=1;save();var y=window.scrollY;render();window.scrollTo(0,y);return;}
@@ -364,11 +422,16 @@ app.addEventListener("click",function(e){
   if(d.xans!==undefined){var x=ui.xq,xq=x.qs[x.i];x.ans=d.xans;if(xq.opts[+d.xans].ok)x.score++;else x.wrong.push(xq.id);render();return;}
   if(d.xnext){var x2=ui.xq;x2.i++;x2.ans=null;if(x2.i>=x2.qs.length&&(!S.bestX||x2.score>S.bestX.s)){S.bestX={s:x2.score,n:x2.qs.length};save();}render();window.scrollTo(0,0);return;}
   if(d.newx){ui.xq=null;render();window.scrollTo(0,0);return;}
+  if(d.case){var CS=window.CASES||[],nx=d.case;
+    if(nx==="next"){var todo=CS.filter(function(c){return !(c.id in S.cases)&&c.id!==ui.caseId;});if(!todo.length)todo=CS.filter(function(c){return c.id!==ui.caseId;});nx=shuffle(todo)[0].id;}
+    ui.caseId=nx;ui.caseOpts=null;if(route()!=="mdt"){location.hash="mdt";}else{render();}window.scrollTo(0,0);return;}
+  if(d.cans!==undefined){var zc=ui.caseOpts;zc.ans=d.cans;S.cases[zc.id]=zc.o[+d.cans].ok?1:0;save();render();return;}
+  if(d.resetcases){S.cases={};save();render();return;}
 });
 app.addEventListener("input",function(e){
   if(e.target.id==="q"){ui.search=e.target.value;document.getElementById("results").innerHTML=homeList();}
 });
-window.addEventListener("hashchange",function(){ui.detail=null;ui.practice=null;render();});
+window.addEventListener("hashchange",function(){ui.detail=null;ui.practice=null;if(route()!=="mdt")ui.caseId=null;render();});
 render();
 })();
 </script>
