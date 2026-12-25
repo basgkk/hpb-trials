@@ -372,7 +372,7 @@ function radar(){
    R.upcoming.map(function(r){
      return '<div class="trial"><span class="stripe" style="background:var(--line)"></span><div class="grow stack" style="gap:3px"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="name">'+esc(r.n)+'</span><span class="small muted">'+esc(CAT[r.c]||"")+'</span></span>'+
       '<span class="small">'+esc(r.q)+'</span><span class="small muted">'+esc(r.st)+' · endpoint: '+esc(r.e)+'</span>'+
-      '<span class="small"><b>Expected: '+esc(r.pc)+'</b> · <a href="https://clinicaltrials.gov/study/'+r.nct+'" target="_blank" rel="noopener">'+r.nct+'</a>'+(r.id&&byId[r.id]?' · <button class="link" data-open="'+r.id+'">Open card</button>':'')+'</span></div></div>';}).join('')+'</div>'+
+      '<span class="small"><b>Expected: '+esc(r.pc)+'</b> · <a href="'+(r.url||'https://clinicaltrials.gov/study/'+r.nct)+'" target="_blank" rel="noopener">'+r.nct+'</a>'+(r.id&&byId[r.id]?' · <button class="link" data-open="'+r.id+'">Open card</button>':'')+'</span></div></div>';}).join('')+'</div>'+
    '<p class="foot">Checked on '+esc(R.checked)+'.</p>';
   return h;
 }
