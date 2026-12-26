@@ -14,6 +14,14 @@ window.PODCASTS = {
 {"id": "lap07", "f": "podcasts/lap07.mp3", "min": 4, "m": "a second randomisation after induction treatment"},
 {"id": "prodige-4-accord-11", "f": "podcasts/prodige-4-accord-11.mp3", "min": 4, "m": "eligibility criteria and external validity"},
 {"id": "mpact", "f": "podcasts/mpact.mp3", "min": 4, "m": "why you cannot compare results across trials"},
-{"id": "rasolute-302", "f": "podcasts/rasolute-302.mp3", "min": 5, "m": "open-label trials and small biomarker subgroups"}
+{"id": "rasolute-302", "f": "podcasts/rasolute-302.mp3", "min": 5, "m": "open-label trials and small biomarker subgroups"},
+{"id": "diploma-2", "f": "podcasts/diploma-2.mp3", "min": 4, "m": "the non-inferiority design and its margin"},
+{"id": "leopard", "f": "podcasts/leopard.mp3", "min": 4, "m": "blinding in surgical trials, and endpoints that matter to patients"},
+{"id": "leopard-2", "f": "podcasts/leopard-2.mp3", "min": 4, "m": "stopping a trial early for safety, and learning curves"},
+{"id": "van-buren-drain-after-pd", "f": "podcasts/van-buren-drain-after-pd.mp3", "min": 3, "m": "when two good trials disagree"},
+{"id": "pasireotide-allen", "f": "podcasts/pasireotide-allen.mp3", "min": 4, "m": "single-centre trials and the winner's curse"},
+{"id": "piperacillin-tazobactam-prophylaxis", "f": "podcasts/piperacillin-tazobactam-prophylaxis.mp3", "min": 4, "m": "registry-based trials, and stopping early for benefit"},
+{"id": "porsch", "f": "podcasts/porsch.mp3", "min": 3, "m": "the stepped-wedge cluster design"},
+{"id": "yeo-extended-lymphadenectomy", "f": "podcasts/yeo-extended-lymphadenectomy.mp3", "min": 4, "m": "absence of evidence versus evidence of absence"}
 ]
 };
